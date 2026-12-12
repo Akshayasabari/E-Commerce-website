@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShopEasy</title>
+<meta name="claude:search" content="ShopEasy is a small responsive online store demo. Browse products, filter by category, search, add items to a cart, change quantities and place an order. Clean teal and white design with a dark mode. Similar to a simple Amazon or Flipkart style shopping site.">
+<style>
+:root{--bg:#f2f6fa;--card:#fff;--ink:#16202e;--muted:#5d6b7d;--line:#dde5ee;--accent:#0f766e;--accent2:#0b5a54;--price:#c2410c;--soft:#eaf1f7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#18222e;--ink:#e8eef5;--muted:#9aa9ba;--line:#2a3745;--accent:#2dd4bf;--accent2:#5eead4;--price:#fb923c;--soft:#223040;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1720;--card:#18222e;--ink:#e8eef5;--muted:#9aa9ba;--line:#2a3745;--accent:#2dd4bf;--accent2:#5eead4;--price:#fb923c;--soft:#223040;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 5%;background:var(--card);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:11}
+.logo{font-size:1.4rem;color:var(--accent)}
+#q{flex:1 1 180px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:1rem;background:var(--bg);color:var(--ink)}
+.cartbtn{padding:10px 16px;border:0;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.hero{padding:36px 5% 12px}
+.hero h2{font-size:clamp(1.6rem,5vw,2.6rem);max-width:18ch;line-height:1.15}
+.hero p{color:var(--muted);margin-top:8px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 5%}
+.tabs button{padding:8px 16px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);white-space:nowrap}
+.tabs button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+main{padding:8px 5% 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pic{font-size:3.2rem;text-align:center;background:var(--soft);border-radius:8px;padding:16px 0}
+.card h3{font-size:1rem;margin-top:4px}
+.cat{color:var(--muted);font-size:.85rem}
+.price{color:var(--price);font-weight:700;font-size:1.1rem;margin-top:auto}
+.add,.buy{padding:10px;border:0;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.add:hover,.buy:hover{background:var(--accent2)}
+.none{text-align:center;color:var(--muted);padding:40px 0}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(380px,100%);background:var(--card);z-index:30;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s;box-shadow:-6px 0 24px rgba(0,0,0,.25);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.drawer.open{transform:none}
+.dh,.df{padding:16px;display:flex;justify-content:space-between;align-items:center}
+.dh{border-bottom:1px solid var(--line)}
+.dh button{border:0;background:none;font-size:1.2rem;color:var(--ink)}
+.df{border-top:1px solid var(--line);flex-direction:column;align-items:stretch;gap:12px}
+#items{list-style:none;flex:1;overflow-y:auto;padding:8px 16px}
+#items li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.info{flex:1}.info small{color:var(--muted)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:28px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.shade[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,100px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;transition:transform .25s;z-index:40}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.card{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo">ShopEasy</h1>
+  <input id="q" type="search" placeholder="Search products" aria-label="Search products">
+  <button class="cartbtn" id="open">Cart (<span id="n">0</span>)</button>
+</header>
+<section class="hero">
+  <h2>Everyday essentials, delivered fast</h2>
+  <p>Pick a category or search to find what you need.</p>
+</section>
+<nav class="tabs" id="tabs" aria-label="Categories"></nav>
+<main>
+  <div class="grid" id="grid"></div>
+  <p class="none" id="none" hidden>No products match your search.</p>
+</main>
+<aside class="drawer" id="drawer" aria-label="Shopping cart">
+  <div class="dh"><h2>Your cart</h2><button id="close" aria-label="Close cart">✕</button></div>
+  <ul id="items"></ul>
+  <div class="df">
+    <p>Total: <strong id="total">₹0</strong></p>
+    <button class="buy" id="buy">Place order</button>
+  </div>
+</aside>
+<div class="shade" id="shade" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const raw={
+ Electronics:[["Wireless Earbuds",1999,"🎧"],["Smart Watch",3499,"⌚"],["Laptop",45999,"💻"],["Smartphone",18999,"📱"],["Camera",28999,"📷"],["Bluetooth Speaker",1499,"🔊"],["Power Bank",1199,"🔋"],["Keyboard",999,"⌨️"],["Mouse",599,"🖱️"],["Monitor",9999,"🖥️"]],
+ Fashion:[["Running Shoes",2499,"👟"],["Cotton T-Shirt",599,"👕"],["Backpack",1299,"🎒"],["Sunglasses",799,"🕶️"],["Denim Jacket",2199,"🧥"],["Leather Wallet",699,"👛"],["Cap",299,"🧢"],["Formal Shirt",1199,"👔"],["Dress",1799,"👗"],["Sandals",499,"🩴"]],
+ Home:[["Coffee Mug",349,"☕"],["Desk Lamp",899,"💡"],["Water Bottle",449,"🧴"],["Wall Clock",699,"🕰️"],["Office Chair",5499,"🪑"],["Bedsheet Set",1299,"🛏️"],["Table Fan",1599,"🌀"],["Plant Pot",249,"🪴"],["Candle Set",399,"🕯️"],["Mirror",999,"🪞"]],
+ Grocery:[["Fresh Apples 1kg",180,"🍎"],["Whole Wheat Bread",45,"🍞"],["Milk 1L",62,"🥛"],["Basmati Rice 5kg",650,"🍚"],["Eggs (12)",96,"🥚"],["Bananas 1kg",60,"🍌"],["Tomatoes 1kg",40,"🍅"],["Orange Juice",120,"🧃"],["Cheese Pack",110,"🧀"],["Biscuits",30,"🍪"]],
+ Beauty:[["Face Cream",399,"🧴"],["Lipstick",499,"💄"],["Perfume",1299,"🌸"],["Hair Dryer",1499,"💇"],["Sunscreen",349,"☀️"],["Shampoo",349,"🧴"],["Soap Pack",199,"🧼"],["Nail Polish",249,"💅"],["Face Mask",149,"😷"],["Razor",299,"🪒"]],
+ Sports:[["Football",799,"⚽"],["Cricket Bat",1899,"🏏"],["Yoga Mat",699,"🧘"],["Badminton Racket",1199,"🏸"],["Dumbbell Set",1999,"🏋️"],["Tennis Racket",1599,"🎾"],["Basketball",899,"🏀"],["Swimming Goggles",449,"🥽"],["Cycling Helmet",1299,"⛑️"],["Boxing Gloves",999,"🥊"]],
+ Books:[["Learn HTML & CSS",499,"📘"],["JavaScript Guide",599,"📗"],["Story Book",299,"📖"],["Notebook Pack",249,"📓"],["Pen Set",149,"🖊️"],["Science Book",399,"📚"],["Comic Book",199,"📕"],["Diary",249,"📔"],["Dictionary",349,"📙"],["Drawing Pad",199,"🎨"]],
+ Toys:[["Building Blocks",899,"🧱"],["Teddy Bear",599,"🧸"],["Remote Car",1299,"🚗"],["Puzzle Game",399,"🧩"],["Board Game",799,"🎲"],["Doll",499,"🎎"],["Kite",149,"🪁"],["Toy Train",999,"🚂"],["Drum Set",799,"🥁"],["Water Gun",299,"🔫"]],
+ Kitchen:[["Frying Pan",799,"🍳"],["Knife Set",999,"🔪"],["Mixer Grinder",3299,"🍹"],["Toaster",1499,"🍞"],["Electric Kettle",899,"🫖"],["Lunch Box",399,"🍱"],["Rice Cooker",2199,"🍲"],["Spoon Set",299,"🥄"],["Cutting Board",349,"🪵"],["Dinner Plates",899,"🍽️"]],
+ Pets:[["Dog Food",899,"🐕"],["Cat Food",699,"🐈"],["Dog Leash",349,"🦮"],["Pet Bed",1199,"🐾"],["Fish Tank",1999,"🐠"],["Bird Cage",1499,"🐦"],["Chew Toy",199,"🦴"],["Cat Toy",149,"🐟"],["Pet Shampoo",299,"🧼"],["Pet Bowl",249,"🥣"]]
+};
+let pid=0;
+const products=Object.entries(raw).flatMap(([cat,list])=>list.map(([name,price,icon])=>({id:++pid,name,cat,price,icon})));
+let cart=[];
+try{cart=JSON.parse(localStorage.getItem("cart")||"[]")}catch(e){cart=[]}
+let cat="All",query="";
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+n.toLocaleString("en-IN");
+const find=id=>products.find(p=>p.id===id);
+
+function tabs(){
+  const cats=["All",...new Set(products.map(p=>p.cat))];
+  $("tabs").innerHTML=cats.map(c=>`<button class="${c===cat?"on":""}" data-c="${c}">${c}</button>`).join("");
+}
+function grid(){
+  const list=products.filter(p=>(cat==="All"||p.cat===cat)&&p.name.toLowerCase().includes(query));
+  $("grid").innerHTML=list.map(p=>`<article class="card"><div class="pic" aria-hidden="true">${p.icon}</div><h3>${p.name}</h3><span class="cat">${p.cat}</span><span class="price">${money(p.price)}</span><button class="add" data-add="${p.id}">Add to cart</button></article>`).join("");
+  $("none").hidden=list.length>0;
+}
+function draw(){
+  try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}
+  $("n").textContent=cart.reduce((s,i)=>s+i.q,0);
+  $("total").textContent=money(cart.reduce((s,i)=>s+i.q*find(i.id).price,0));
+  $("items").innerHTML=cart.length?cart.map(i=>{const p=find(i.id);return `<li><span aria-hidden="true">${p.icon}</span><div class="info">${p.name}<br><small>${money(p.price)}</small></div><div class="qty"><button data-d="${p.id}" aria-label="Decrease">−</button><span>${i.q}</span><button data-u="${p.id}" aria-label="Increase">+</button></div></li>`}).join(""):"<li>Your cart is empty. Add something from the store.</li>";
+}
+function change(id,d){
+  const i=cart.find(x=>x.id===id);
+  if(!i){cart.push({id,q:1})}else{i.q+=d;if(i.q<=0)cart=cart.filter(x=>x.id!==id)}
+  draw();
+}
+function panel(o){$("drawer").classList.toggle("open",o);$("shade").hidden=!o}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1500)}
+
+$("tabs").onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;tabs();grid()}};
+$("q").oninput=e=>{query=e.target.value.trim().toLowerCase();grid()};
+$("grid").onclick=e=>{if(e.target.dataset.add){change(+e.target.dataset.add,1);toast("Added to cart")}};
+$("items").onclick=e=>{if(e.target.dataset.u)change(+e.target.dataset.u,1);if(e.target.dataset.d)change(+e.target.dataset.d,-1)};
+$("open").onclick=()=>panel(true);
+$("close").onclick=()=>panel(false);
+$("shade").onclick=()=>panel(false);
+$("buy").onclick=()=>{if(!cart.length)return toast("Your cart is empty");cart=[];draw();panel(false);toast("Order placed. Thank you!")};
+tabs();grid();draw();
+</script>
+</body>
+</html>
